@@ -142,9 +142,26 @@ function parseHashNumber() {
     const h = (location.hash || '').trim();
     if (!h) return null;
     const m = h.match(/^#?(\d+)$/);
-    if (!m) return null;
-    const n = parseInt(m[1], 10);
-    return Number.isFinite(n) ? n : null;
+    if (m) {
+        const n = parseInt(m[1], 10);
+        return Number.isFinite(n) ? n : null;
+    }
+    let raw;
+    try {
+        raw = decodeURIComponent(h.replace(/^#/, ''));
+    } catch {
+        return null;
+    }
+    const slash = raw.indexOf('/');
+    if (slash <= 0) return null;
+    const icao = raw.slice(0, slash).trim().toUpperCase();
+    const id = raw.slice(slash + 1).trim().toUpperCase();
+    if (!icao || !id) return null;
+    for (const [key, hotId] of HOT_BY_KEY) {
+        const [k, kid] = key.split('||');
+        if (k.toUpperCase() === icao && String(kid).toUpperCase() === id) return hotId;
+    }
+    return null;
 }
 
 function navigateByHash() {
@@ -1390,7 +1407,7 @@ function loadChartInViewer(chartObj, opts = {}) {
     const hid = getHotId(chartObj);
     if (hid) {
         const targetHash = `#${hid}`;
-        if (location.hash !== targetHash) location.hash = targetHash;
+        if (location.hash !== targetHash && parseHashNumber() !== hid) location.hash = targetHash;
     }
 }
 
