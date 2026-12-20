@@ -2,6 +2,8 @@
 import { versioned } from '../lib/assets.js';
 import BaseHead from '../components/BaseHead.astro';
 import LoaderLogo from '../components/LoaderLogo.astro';
+
+const showMap = import.meta.env.DEV;
 ---
 
 <!doctype html>
@@ -70,6 +72,7 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           </svg>
           <span>Route</span>
         </button>
+        {showMap && (
         <button class="rail-btn" id="mapToggle" aria-label="Waypoint map" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
@@ -77,6 +80,7 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           </svg>
           <span>Map</span>
         </button>
+        )}
         <button class="rail-btn" data-panel="links" aria-label="Links">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M10 13a4 4 0 0 0 5.7.3l3-3A4 4 0 0 0 13 4.6l-1.4 1.4" />
@@ -409,6 +413,7 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           </div>
           <div class="zoom-readout" id="zoomReadout" aria-live="polite" hidden></div>
           <button class="ownship-chip" id="ownshipChip" type="button" title="Change pilot name" hidden></button>
+          {showMap && (
           <div class="navmap" id="navMap" hidden>
             <canvas></canvas>
             <input class="search navmap-search" placeholder="Find a waypoint" autocomplete="off" spellcheck="false" aria-label="Find a waypoint" />
@@ -419,6 +424,7 @@ import LoaderLogo from '../components/LoaderLogo.astro';
             </div>
             <div class="navmap-readout" aria-live="polite"></div>
           </div>
+          )}
           <iframe id="viewerFrame" src="about:blank" title="AeroNav chart viewer"></iframe>
         </div>
 
@@ -499,7 +505,7 @@ import LoaderLogo from '../components/LoaderLogo.astro';
     <script is:inline src={versioned("/js/chart-viewer.js")}></script>
     <script is:inline src={versioned("/js/navdata.js")}></script>
     <script is:inline src={versioned("/js/ownship.js")}></script>
-    <script is:inline src={versioned("/js/nav-map.js")}></script>
+    {showMap && <script is:inline src={versioned("/js/nav-map.js")}></script>}
     <script is:inline src={versioned("/js/route-planner.js")}></script>
     <script is:inline src={versioned("/js/install.js")}></script>
     <script is:inline src={versioned("/js/scripts.js")} defer></script>
