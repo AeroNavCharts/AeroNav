@@ -12,7 +12,83 @@ class NavMap {
         this.frame = 0;
         this.points = NavMap.collect();
         this.bounds = NavMap.measure(this.points);
+        this.tiles = new Map();
+        this.tileIndex = null;
         this.bind();
+    }
+
+    static get WORLD() {
+        return { scale: 0.15068216, ox: 7336.04, oy: 6886.34, width: 14453, height: 13800, size: 512, levels: 5, ocean: '#3b5a7e', root: '/assets/world' };
+    }
+
+    loadIndex() {
+        if (this.tileIndex || this.indexLoading) return;
+        this.indexLoading = true;
+        fetch(`${NavMap.WORLD.root}/tiles.json`)
+            .then((response) => response.json())
+            .then((index) => {
+                this.tileIndex = {};
+                Object.entries(index).forEach(([z, names]) => { this.tileIndex[z] = new Set(names); });
+                this.schedule();
+            })
+            .catch(() => { this.indexLoading = false; });
+    }
+
+    tile(z, tx, ty) {
+        const name = `${tx}_${ty}`;
+        if (!this.tileIndex || !this.tileIndex[z] || !this.tileIndex[z].has(name)) return null;
+        const key = `${z}/${name}`;
+        let img = this.tiles.get(key);
+        if (!img) {
+            img = new Image();
+            img.decoding = 'async';
+            img.onload = () => this.schedule();
+            img.src = `${NavMap.WORLD.root}/${key}.webp`;
+            this.tiles.set(key, img);
+        }
+        return img.complete && img.naturalWidth ? img : null;
+    }
+
+    level() {
+        const w = NavMap.WORLD;
+        const z = Math.floor(Math.log2(w.scale / (this.view.k * this.ratio)));
+        return Math.min(w.levels, Math.max(0, z));
+    }
+
+    layer(ctx, z) {
+        const w = NavMap.WORLD;
+        const span = w.size * 2 ** z;
+        const k = this.view.k / w.scale;
+        const left = (-this.view.x / this.view.k) * w.scale + w.ox;
+        const top = (-this.view.y / this.view.k) * w.scale + w.oy;
+        const right = left + this.width / k;
+        const bottom = top + this.height / k;
+        const cols = Math.ceil(w.width / span);
+        const rows = Math.ceil(w.height / span);
+        for (let ty = Math.max(0, Math.floor(top / span)); ty <= Math.min(rows - 1, Math.floor(bottom / span)); ty++) {
+            for (let tx = Math.max(0, Math.floor(left / span)); tx <= Math.min(cols - 1, Math.floor(right / span)); tx++) {
+                const img = this.tile(z, tx, ty);
+                if (!img) continue;
+                const sx = (tx * span - w.ox) / w.scale * this.view.k + this.view.x;
+                const sy = (ty * span - w.oy) / w.scale * this.view.k + this.view.y;
+                ctx.drawImage(img, sx, sy, img.naturalWidth * 2 ** z * k, img.naturalHeight * 2 ** z * k);
+            }
+        }
+    }
+
+    backdrop(ctx) {
+        const w = NavMap.WORLD;
+        ctx.fillStyle = w.ocean;
+        ctx.fillRect(0, 0, this.width, this.height);
+        this.loadIndex();
+        if (!this.tileIndex) return;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        const z = this.level();
+        if (z < w.levels) this.layer(ctx, w.levels);
+        this.layer(ctx, z);
+        ctx.fillStyle = 'rgba(15, 21, 30, 0.35)';
+        ctx.fillRect(0, 0, this.width, this.height);
     }
 
     static collect() {
@@ -133,8 +209,7 @@ class NavMap {
     draw() {
         const ctx = this.ctx;
         ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
-        ctx.fillStyle = '#0f151e';
-        ctx.fillRect(0, 0, this.width, this.height);
+        this.backdrop(ctx);
         this.grid(ctx);
         const taken = [];
         const free = (x, y, w, h) => {
