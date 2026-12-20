@@ -526,6 +526,7 @@ class RoutePlanner {
             this.viewer.setPlanned(project(option.points), this.options.filter((other) => other !== option).map((other) => project(other.points)));
         }
         this.renderNote();
+        if (window.aeronavMap) window.aeronavMap.schedule();
     }
 
     renderList() {

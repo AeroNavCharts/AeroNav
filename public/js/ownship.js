@@ -381,6 +381,7 @@ class Ownship {
     }
 
     render() {
+        if (window.aeronavMap) window.aeronavMap.schedule();
         if (this.button) {
             this.button.classList.toggle('active', this.enabled);
             this.button.setAttribute('aria-pressed', String(this.enabled));

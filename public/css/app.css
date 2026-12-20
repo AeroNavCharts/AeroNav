@@ -2776,6 +2776,15 @@ iframe {
     font-weight: 600;
 }
 
+.navmap-tools .icon-btn[hidden] {
+    display: none;
+}
+
+.navmap-tools .navmap-live,
+.navmap-tools .navmap-me {
+    font-size: 12px;
+}
+
 .navmap-readout {
     position: absolute;
     left: 12px;

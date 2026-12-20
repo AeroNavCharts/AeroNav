@@ -6,6 +6,8 @@ class NavMap {
         this.ctx = this.canvas.getContext('2d');
         this.search = host.querySelector('.navmap-search');
         this.readout = host.querySelector('.navmap-readout');
+        this.liveBtn = host.querySelector('.navmap-live');
+        this.meBtn = host.querySelector('.navmap-me');
         this.view = { x: 0, y: 0, k: 0.01 };
         this.pointers = new Map();
         this.selected = null;
@@ -187,6 +189,14 @@ class NavMap {
     pick(sx, sy) {
         let best = null;
         let bestDist = 18;
+        (this.craft || []).forEach((craft) => {
+            const [px, py] = this.project(craft.pos);
+            const dist = Math.hypot(px - sx, py - sy) - 4;
+            if (dist < bestDist) {
+                best = { kind: 'aircraft', name: craft.callsign, pos: craft.pos };
+                bestDist = dist;
+            }
+        });
         this.points.forEach((point) => {
             const [px, py] = this.project(point.pos);
             const dist = Math.hypot(px - sx, py - sy);
@@ -206,11 +216,116 @@ class NavMap {
         });
     }
 
+    live() {
+        const data = { planned: null, others: [], names: new Set(), filed: null, aircraft: [], tracking: false };
+        if (typeof routePlanner !== 'undefined' && routePlanner.options) {
+            const option = routePlanner.options[routePlanner.picked];
+            if (option) {
+                data.planned = option.points;
+                data.others = routePlanner.options.filter((other) => other !== option).map((other) => other.points);
+                (option.names || []).forEach((name) => data.names.add(name));
+            }
+        }
+        if (typeof ownship !== 'undefined' && ownship.enabled) {
+            data.tracking = true;
+            const filed = Ownship.routePoints(ownship.plan);
+            data.filed = filed.length > 1 ? filed : null;
+            [ownship.fleets.main, ownship.fleets.event].forEach((fleet) => {
+                Object.entries(fleet).forEach(([callsign, entry]) => {
+                    if (!entry || !entry.position) return;
+                    data.aircraft.push({ callsign, entry, pos: [entry.position.x, entry.position.y], mine: entry === ownship.mine });
+                });
+            });
+        }
+        return data;
+    }
+
+    plane(src) {
+        if (!this.planes) this.planes = new Map();
+        let img = this.planes.get(src);
+        if (!img) {
+            img = new Image();
+            img.onload = () => this.schedule();
+            img.src = src;
+            this.planes.set(src, img);
+        }
+        return img.complete && img.naturalWidth ? img : null;
+    }
+
+    stroke(ctx, points, color, width, dash, dots) {
+        if (!points || points.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        points.forEach((pos, i) => {
+            const [x, y] = this.project(pos);
+            if (i) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (dots) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = dots;
+            ctx.lineWidth = 2;
+            points.forEach((pos) => {
+                const [x, y] = this.project(pos);
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+        ctx.restore();
+    }
+
+    aircraft(ctx, craft, free, labels) {
+        const [x, y] = this.project(craft.pos);
+        if (this.offscreen(x, y)) return;
+        const active = this.selected && this.selected.kind === 'aircraft' && this.selected.name === craft.callsign;
+        const img = this.plane(craft.mine ? '/assets/ownship.png' : `/assets/planes/${Ownship.kind(craft.entry.aircraftType)}.png`);
+        const h = craft.mine ? 34 : 24;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(((Number(craft.entry.heading) || 0) * Math.PI) / 180);
+        if (img) {
+            const w = (img.naturalWidth / img.naturalHeight) * h;
+            ctx.shadowColor = craft.mine || active ? 'rgba(255, 223, 148, 0.9)' : 'rgba(255, 255, 255, 0.8)';
+            ctx.shadowBlur = craft.mine || active ? 6 : 2;
+            ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -h / 2);
+            ctx.lineTo(h / 3, h / 2);
+            ctx.lineTo(-h / 3, h / 2);
+            ctx.closePath();
+            ctx.fillStyle = craft.mine ? '#ffdf94' : '#ffffff';
+            ctx.fill();
+        }
+        ctx.restore();
+        if (!labels && !craft.mine && !active) return;
+        ctx.font = '600 11px Inter, sans-serif';
+        const w = ctx.measureText(craft.callsign).width;
+        if (craft.mine || active || free(x + 14, y - 6, w, 12)) {
+            ctx.fillStyle = craft.mine || active ? '#ffdf94' : '#ffffff';
+            ctx.fillText(craft.callsign, x + 14, y);
+        }
+    }
+
     draw() {
         const ctx = this.ctx;
         ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
         this.backdrop(ctx);
         this.grid(ctx);
+        const live = this.live();
+        this.craft = live.aircraft;
+        live.others.forEach((points) => this.stroke(ctx, points, 'rgba(190, 200, 215, 0.45)', 2));
+        this.stroke(ctx, live.planned, 'rgba(40, 190, 120, 0.9)', 4, null, 'rgba(10, 110, 70, 0.95)');
+        this.stroke(ctx, live.filed, 'rgba(180, 100, 240, 0.95)', 3, [9, 6]);
         const taken = [];
         const free = (x, y, w, h) => {
             const box = [x, y, x + w, y + h];
@@ -221,53 +336,93 @@ class NavMap {
         const airports = this.points.filter((p) => p.kind === 'airport');
         const fixes = this.points.filter((p) => p.kind === 'fix');
         const labelFixes = this.view.k > (this.limit ? this.limit.min * 2.2 : 0);
-        ctx.font = '600 11px Inter, sans-serif';
         ctx.textBaseline = 'middle';
         airports.forEach((p) => {
             const [x, y] = this.project(p.pos);
             if (this.offscreen(x, y)) return;
+            const charted = NavMap.charted(p.name) >= 0;
             ctx.beginPath();
             ctx.arc(x, y, 6, 0, Math.PI * 2);
-            ctx.fillStyle = '#287bcc';
+            ctx.fillStyle = charted ? '#287bcc' : 'rgba(21, 29, 41, 0.85)';
             ctx.fill();
-            ctx.strokeStyle = '#ffffff';
+            ctx.strokeStyle = p === this.selected ? '#ffdf94' : '#ffffff';
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.fillStyle = '#ffffff';
             ctx.font = '700 12px Inter, sans-serif';
-            const text = p.name;
-            const w = ctx.measureText(text).width;
-            if (free(x + 10, y - 7, w, 14)) ctx.fillText(text, x + 10, y);
+            const w = ctx.measureText(p.name).width;
+            if (free(x + 10, y - 7, w, 14)) ctx.fillText(p.name, x + 10, y);
         });
         ctx.font = '500 10.5px Inter, sans-serif';
         fixes.forEach((p) => {
             const [x, y] = this.project(p.pos);
             if (this.offscreen(x, y)) return;
             const active = p === this.selected;
+            const routed = live.names.has(p.name);
             ctx.beginPath();
             ctx.moveTo(x, y - 5);
             ctx.lineTo(x + 4.5, y + 3.5);
             ctx.lineTo(x - 4.5, y + 3.5);
             ctx.closePath();
-            ctx.strokeStyle = active ? '#ffdf94' : '#8fb4e3';
-            ctx.lineWidth = active ? 2 : 1.3;
+            ctx.strokeStyle = active ? '#ffdf94' : routed ? '#7be0b0' : '#8fb4e3';
+            ctx.lineWidth = active || routed ? 2 : 1.3;
             ctx.stroke();
-            if (!labelFixes && !active) return;
+            if (!labelFixes && !active && !routed) return;
+            ctx.font = '500 10.5px Inter, sans-serif';
             const w = ctx.measureText(p.name).width;
-            if (active || free(x + 7, y - 6, w, 12)) {
-                ctx.fillStyle = active ? '#ffdf94' : '#c7d6ea';
+            if (active || routed || free(x + 7, y - 6, w, 12)) {
+                ctx.fillStyle = active ? '#ffdf94' : routed ? '#b8f0d4' : '#c7d6ea';
                 ctx.fillText(p.name, x + 7, y);
             }
         });
+        live.aircraft.filter((c) => !c.mine).forEach((c) => this.aircraft(ctx, c, free, labelFixes));
+        live.aircraft.filter((c) => c.mine).forEach((c) => this.aircraft(ctx, c, free, true));
+        if (this.selected && this.selected.kind === 'aircraft') {
+            const craft = live.aircraft.find((c) => c.callsign === this.selected.name);
+            if (craft) this.selected.pos = craft.pos;
+            else this.selected = null;
+        }
         if (this.selected) this.callout(ctx);
         this.readout.textContent = `${Math.round(this.view.k / this.fitK * 100)}%`;
+        this.tools(live);
+    }
+
+    static charted(icao) {
+        return typeof AIRPORTS === 'undefined' ? -1 : AIRPORTS.findIndex((a) => a.icao === icao);
+    }
+
+    tools(live) {
+        const mine = live.aircraft.find((c) => c.mine);
+        this.liveBtn.classList.toggle('active', live.tracking);
+        this.liveBtn.setAttribute('aria-pressed', String(live.tracking));
+        this.meBtn.hidden = !mine;
+    }
+
+    details() {
+        const sel = this.selected;
+        if (sel.kind === 'aircraft') {
+            const craft = (this.craft || []).find((c) => c.callsign === sel.name);
+            const e = craft ? craft.entry : {};
+            const stats = [];
+            if (Number.isFinite(e.altitude)) stats.push(`${Math.round(e.altitude).toLocaleString()} ft`);
+            if (Number.isFinite(e.groundSpeed)) stats.push(`${Math.round(e.groundSpeed)} kt`);
+            if (Number.isFinite(e.heading)) stats.push(`${String(Math.round(e.heading) % 360).padStart(3, '0')}\u00b0`);
+            return [sel.name, [e.aircraftType, e.playerName].filter(Boolean).join(' \u00b7 ') || 'Aircraft', stats.join('  ') || NavMap.geo(sel.pos)];
+        }
+        const idx = sel.kind === 'airport' ? NavMap.charted(sel.name) : -1;
+        const third = idx >= 0 ? `${AIRPORTS[idx].charts.length} charts \u00b7 opened in the panel` : `${Math.round(sel.pos[0])}, ${Math.round(sel.pos[1])}`;
+        return [sel.name, NavMap.geo(sel.pos), third];
     }
 
     callout(ctx) {
         const [x, y] = this.project(this.selected.pos);
-        const lines = [this.selected.name, NavMap.geo(this.selected.pos), `${Math.round(this.selected.pos[0])}, ${Math.round(this.selected.pos[1])}`];
-        ctx.font = '600 12px Inter, sans-serif';
-        const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16;
+        const lines = this.details();
+        const fonts = ['600 12px Inter, sans-serif', '500 11px "Fira Code", monospace', '500 11px "Fira Code", monospace'];
+        const w = Math.max(...lines.map((l, i) => {
+            ctx.font = fonts[i];
+            return ctx.measureText(l).width;
+        })) + 16;
+        ctx.font = fonts[0];
         const left = Math.min(Math.max(8, x - w / 2), this.width - w - 8);
         const top = y - 72 < 8 ? y + 14 : y - 72;
         ctx.fillStyle = 'rgba(21, 29, 41, 0.95)';
@@ -317,6 +472,12 @@ class NavMap {
         return [event.clientX - rect.left, event.clientY - rect.top];
     }
 
+    openCharts(icao) {
+        const idx = NavMap.charted(icao);
+        if (idx < 0 || typeof openAirportView !== 'function') return;
+        openAirportView(idx);
+    }
+
     spread() {
         const pts = [...this.pointers.values()];
         return Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
@@ -356,6 +517,7 @@ class NavMap {
             const [x, y] = this.start;
             this.selected = this.pick(x, y);
             this.schedule();
+            if (this.selected && this.selected.kind === 'airport') this.openCharts(this.selected.name);
         };
         canvas.addEventListener('pointerup', release);
         canvas.addEventListener('pointercancel', (event) => this.pointers.delete(event.pointerId));
@@ -367,11 +529,23 @@ class NavMap {
         this.host.querySelector('.navmap-in').addEventListener('click', () => this.zoom(1.5, this.width / 2, this.height / 2));
         this.host.querySelector('.navmap-out').addEventListener('click', () => this.zoom(1 / 1.5, this.width / 2, this.height / 2));
         this.host.querySelector('.navmap-fit').addEventListener('click', () => this.fit());
+        this.liveBtn.addEventListener('click', () => {
+            if (typeof ownship !== 'undefined') ownship.toggle();
+        });
+        this.meBtn.addEventListener('click', () => {
+            const mine = (this.craft || []).find((c) => c.mine);
+            if (mine) this.focus({ kind: 'aircraft', name: mine.callsign, pos: mine.pos });
+        });
         this.search.addEventListener('input', () => {
             const term = this.search.value.trim().toUpperCase();
             if (!term) return;
             const match = this.points.find((p) => p.name === term) || this.points.find((p) => p.name.startsWith(term));
-            if (match) this.focus(match);
+            if (match) {
+                this.focus(match);
+                return;
+            }
+            const craft = (this.craft || []).find((c) => c.callsign.toUpperCase().startsWith(term) || String(c.entry.playerName || '').toUpperCase().startsWith(term));
+            if (craft) this.focus({ kind: 'aircraft', name: craft.callsign, pos: craft.pos });
         });
         window.addEventListener('resize', () => {
             if (!this.open) return;
@@ -384,5 +558,5 @@ class NavMap {
 window.addEventListener('DOMContentLoaded', () => {
     const host = document.getElementById('navMap');
     const toggle = document.getElementById('mapToggle');
-    if (host && toggle && typeof NAV_FIXES !== 'undefined') window.navMap = new NavMap(host, toggle);
+    if (host && toggle && typeof NAV_FIXES !== 'undefined') window.aeronavMap = new NavMap(host, toggle);
 });

@@ -411,8 +411,10 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           <button class="ownship-chip" id="ownshipChip" type="button" title="Change pilot name" hidden></button>
           <div class="navmap" id="navMap" hidden>
             <canvas></canvas>
-            <input class="search navmap-search" placeholder="Find a waypoint" autocomplete="off" spellcheck="false" aria-label="Find a waypoint" />
+            <input class="search navmap-search" placeholder="Find a waypoint, airport or callsign" autocomplete="off" spellcheck="false" aria-label="Find a waypoint, airport or callsign" />
             <div class="navmap-tools">
+              <button class="icon-btn navmap-live" type="button" aria-label="Live traffic" aria-pressed="false" title="Live traffic">Live</button>
+              <button class="icon-btn navmap-me" type="button" aria-label="Center on my aircraft" title="Center on my aircraft" hidden>Me</button>
               <button class="icon-btn navmap-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
               <button class="icon-btn navmap-out" type="button" aria-label="Zoom out" title="Zoom out">&minus;</button>
               <button class="icon-btn navmap-fit" type="button" aria-label="Fit map" title="Fit map">Fit</button>
