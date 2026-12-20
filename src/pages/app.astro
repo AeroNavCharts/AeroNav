@@ -70,6 +70,13 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           </svg>
           <span>Route</span>
         </button>
+        <button class="rail-btn" id="mapToggle" aria-label="Waypoint map" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
+            <path d="M9 4v14M15 6v14" />
+          </svg>
+          <span>Map</span>
+        </button>
         <button class="rail-btn" data-panel="links" aria-label="Links">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M10 13a4 4 0 0 0 5.7.3l3-3A4 4 0 0 0 13 4.6l-1.4 1.4" />
@@ -402,6 +409,16 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           </div>
           <div class="zoom-readout" id="zoomReadout" aria-live="polite" hidden></div>
           <button class="ownship-chip" id="ownshipChip" type="button" title="Change pilot name" hidden></button>
+          <div class="navmap" id="navMap" hidden>
+            <canvas></canvas>
+            <input class="search navmap-search" placeholder="Find a waypoint" autocomplete="off" spellcheck="false" aria-label="Find a waypoint" />
+            <div class="navmap-tools">
+              <button class="icon-btn navmap-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button class="icon-btn navmap-out" type="button" aria-label="Zoom out" title="Zoom out">&minus;</button>
+              <button class="icon-btn navmap-fit" type="button" aria-label="Fit map" title="Fit map">Fit</button>
+            </div>
+            <div class="navmap-readout" aria-live="polite"></div>
+          </div>
           <iframe id="viewerFrame" src="about:blank" title="AeroNav chart viewer"></iframe>
         </div>
 
@@ -416,10 +433,11 @@ import LoaderLogo from '../components/LoaderLogo.astro';
           <button class="ghost-btn text pinboard-clear" id="clearPinned" style="display: none;" title="Unpin all charts">Clear</button>
         </div>
 
-        <div class="ad" role="complementary" aria-label="Sponsored" data-ad="crc">
+        <div class="ad" role="complementary" aria-label="Sponsored">
           <span class="ad-label">Sponsored</span>
-          <a href="https://crc.afterrfluff.com/" target="_blank" rel="noopener">vNAS CRC Radar (ATC24) - as close as it gets to VATUSA CRC client for STARS, ASDE-X &amp; CAB displays</a>
+          <span class="ad-text">Your ad here! Contact <a href="https://discord.com/users/1028160951125557258" target="_blank" rel="noopener">sweet_kid</a> for an ad.</span>
         </div>
+        <div class="disclaimer" role="note">All charts are for PTFS only, not intended for real world use</div>
       </main>
     </div>
 
@@ -481,10 +499,10 @@ import LoaderLogo from '../components/LoaderLogo.astro';
     <script is:inline src={versioned("/js/chart-viewer.js")}></script>
     <script is:inline src={versioned("/js/navdata.js")}></script>
     <script is:inline src={versioned("/js/ownship.js")}></script>
+    <script is:inline src={versioned("/js/nav-map.js")}></script>
     <script is:inline src={versioned("/js/route-planner.js")}></script>
     <script is:inline src={versioned("/js/install.js")}></script>
     <script is:inline src={versioned("/js/scripts.js")} defer></script>
-    <script is:inline src={versioned("/js/ad-stats.js")} defer></script>
     <script is:inline src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   </body>
 </html>
