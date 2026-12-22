@@ -487,6 +487,7 @@ class NavMap {
         this.toggle.addEventListener('click', () => this.show(!this.open));
         const canvas = this.canvas;
         canvas.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
             canvas.setPointerCapture(event.pointerId);
             this.pointers.set(event.pointerId, this.local(event));
             this.moved = 0;
@@ -521,6 +522,7 @@ class NavMap {
         };
         canvas.addEventListener('pointerup', release);
         canvas.addEventListener('pointercancel', (event) => this.pointers.delete(event.pointerId));
+        canvas.addEventListener('contextmenu', (event) => event.preventDefault());
         canvas.addEventListener('wheel', (event) => {
             event.preventDefault();
             const [x, y] = this.local(event);
