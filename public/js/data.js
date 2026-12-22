@@ -1,6 +1,5 @@
 const ENROUTE_LINK = "https://drive.google.com/file/d/1mlh_JV_3X2vHl8y1gKXN3oNc7gX5IBRM/view?usp=sharing";
 
-const ITKO_WARP = {k: 0.0001, s: [0, 0], a: [0.626230202, 0.252988551, -0.0178908805, 1.44321562, 0.018177195, 0.224937459], p: [[-2.6177, -2.0102, 0.0339255743, -0.0572217297], [-1.2157, -2.4988, -0.000104100308, 0.024508944], [-0.4478, -2.301, 0.0854132769, 0.035909675], [-2.3559, -1.4284, -0.0177598983, 0.0341124651], [0.2503, -2.4697, 0.0188025338, 0.0131966278], [-0.6921, -1.0445, 0.0170517752, 0.0254889724], [0.4539, -0.9921, -0.0365001706, -0.0338687651], [-1.4251, -3.0573, -0.379315801, -0.14034078], [-1.0935, -1.4284, -0.0592776594, -0.0738876406], [-2.0709, -2.5803, 0.0014696593, 0.0643774625], [-0.9474, -3.3737, 0.20493351, 0.118484872], [-0.7394, -3.2105, -0.00741011061, -0.0566584847], [-0.7001, -3.0708, 0.169403047, -0.136040509], [-0.6296, -3.2632, -0.1127172, 0.0628372737], [-1.31333781, -3.00281063, 0.522521704, 0.128786372], [-0.0163264062, -2.95244125, -0.0503632097, -0.00353599687], [-0.73409, -2.80133313, -0.033711801, 0.0767219127], [-0.0918804687, -4.56426125, 0.00646607005, -0.00483932749], [-1.0161585, -3.06577234, -0.376501152, -0.083674754], [-0.696312969, -4.40056078, -0.0117874051, 0.00749276382], [-0.658535938, -4.0605675, -0.00218877995, -0.0209110028], [0.4, -0.65, 0.0168758514, 0.00522982806], [0.9, -0.65, -0.000152566004, -0.0147481972], [0.4, -0.2, 0.00938182497, 0.0195923337], [0.9, -0.2, 0.00154502705, 0.00898768459]]};
 
 const CHART_GEO = {
     "1mlh_JV_3X2vHl8y1gKXN3oNc7gX5IBRM": [8.3935e-06, 0, 0.501942, 0, 8.3935e-06, 0.404074],
@@ -71,15 +70,6 @@ const CHART_GEO = {
     "1Zy3o6jyVolmZ7flUflM5NMYfUkwhSf2N": [3.1185742e-05, 0, -0.022055772, 0, 3.1185742e-05, 1.0495857],
     "1_d9SY7p71GUWLgfhJJwY7qmW7ysYY5P_": [1.5214869e-05, 0, 0.90792628, 0, 1.5214869e-05, -0.019445426],
     "13pyMfoZ5leNVYtb2_Hk4V8xQtkxRX7YA": [1.5214869e-05, 0, 0.90792628, 0, 1.5214869e-05, -0.019445426],
-    "1TVzkHrmvsAtVrUMB4w22O_w41NlIgSoh": ITKO_WARP,
-    "1Ez9t4qbkApURoKgnm4mmTuDN6B9PrMfO": { ...ITKO_WARP, s: [-0.219222, 0] },
-    "178fXVsgEtMyDyqSJlOgroXMfgQoAwj7l": ITKO_WARP,
-    "1H2O6caxHlGL5CptqMH6TL_7FHFY1sM-R": ITKO_WARP,
-    "10w5V05wyvYxi_K6h8M3-zzXoJYABQVLP": ITKO_WARP,
-    "1eHQI1nSmkBxoulieMvn6IWiv9T_6Iui1": ITKO_WARP,
-    "1fzL4SEMeQZK4YhNUZzWNUYEI4eC4qrLR": ITKO_WARP,
-    "1mZIiXOiQtKNYJqAeZqszDiFbqF9C7kKe": ITKO_WARP,
-    "1Hi6vfeMybluOrBxIdogek9vKC-Zas8-g": ITKO_WARP,
     "1Wy9hteFS_J_d11xJ4uLhRxFJ0-9E7OAJ": [0.0002103578, -1.0072216e-07, 9.5621911, 1.0072216e-07, 0.0002103578, 0.63130003],
     "1wZa_pOSyCnlvj6j6t3MfXBFXjW5AI4T4": [0.00047667078, 0, 21.485906, 0, 0.00047667078, 1.3949659],
     "1y9fzrzJViUzj0s80A2tL6M3Iftay7VZO": [1.7969436e-05, 0, 0.99621896, 0, 1.7969436e-05, 0.3155275],
@@ -166,7 +156,15 @@ const CHART_GEO = {
     "1AxN5rNClslsDYQOw8bWZtsTWqJm4vHhC": [2.6951201e-05, 0, -0.095624906, 0, 2.6951201e-05, 1.5766245],
     "1ipLpnUZOGe2DJjPEavNo5tr5LHJdZfaa": [2.6620256e-05, 0, 0.79268775, 0, 2.6620256e-05, 0.47910408],
     "1ynMgpYitqJSj86pC2aBGoe4iXkEX-5oU": [3.0207009e-05, 0, 0.65471263, 0, 3.0207009e-05, 2.126319],
-    "10RusXppV5bEoOlj3LojQyBrKC6wU_BNr": [0.0001849728, 0, 9.0860749, 0, 0.0001849728, -3.7637099]
+    "10RusXppV5bEoOlj3LojQyBrKC6wU_BNr": [0.0001849728, 0, 9.0860749, 0, 0.0001849728, -3.7637099],
+    "1c61_rpuDJLWUhUkO7AmiUDXUK-3Hx98s": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252],
+    "15eBlmu0U_sBQfWIytCvo0d5lOgbU3clu": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252],
+    "1NJn32TUoleGMH9zIPlsOLhpOX4wwIyXH": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252],
+    "1gslAbMqmjsiOnN5ERgByG0Emhx0Q4zBm": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252],
+    "1RvbBbxVse7zrrJP_AbsdD4ro8lZ-JuXh": [0.000028197278, -6.8605783e-8, 0.66610231, 6.8605783e-8, 0.000028197278, 1.5951674],
+    "1Gksh6Tpcgv95rtwQAZ-2svek5cffu8Jw": [0.000028195011, -9.4100548e-8, 0.65537955, 9.4100548e-8, 0.000028195011, 1.5958186],
+    "1E0eeSlxZAYSIscQwwradkxl-NEyDz88Z": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252],
+    "1O1t_xcxwGanf8EwNfYZ3NhUsc82sa6yj": [0.000028202246, 0, 0.75819153, 0, 0.000028202246, 1.5956252]
 };
 
 const CHART_GEO_ROUGH = [
@@ -1314,27 +1312,21 @@ const AIRPORTS = [
         "charts": [
             {
                 "id": "10-2",
-                "title": "GULEG 1 RNAV ARRIVAL",
+                "title": "DNZIO 1 RNAV ARRIVAL",
                 "category": "STAR",
-                "link": "https://drive.google.com/file/d/1TVzkHrmvsAtVrUMB4w22O_w41NlIgSoh/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1c61_rpuDJLWUhUkO7AmiUDXUK-3Hx98s/view?usp=drive_link"
             },
             {
                 "id": "10-2A",
-                "title": "ISLAND 2 RNAV ARRIVAL",
+                "title": "JOOPY 1 RNAV ARRIVAL",
                 "category": "STAR",
-                "link": "https://drive.google.com/file/d/1Ez9t4qbkApURoKgnm4mmTuDN6B9PrMfO/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/15eBlmu0U_sBQfWIytCvo0d5lOgbU3clu/view?usp=drive_link"
             },
             {
                 "id": "10-2B",
-                "title": "KNIFE 2 RNAV ARRIVAL",
+                "title": "SAINT 1 RNAV ARRIVAL",
                 "category": "STAR",
-                "link": "https://drive.google.com/file/d/178fXVsgEtMyDyqSJlOgroXMfgQoAwj7l/view?usp=drive_link"
-            },
-            {
-                "id": "10-2C",
-                "title": "PIPER 1 RNAV ARRIVAL",
-                "category": "STAR",
-                "link": "https://drive.google.com/file/d/1H2O6caxHlGL5CptqMH6TL_7FHFY1sM-R/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1NJn32TUoleGMH9zIPlsOLhpOX4wwIyXH/view?usp=drive_link"
             },
             {
                 "id": "11-1",
@@ -1398,33 +1390,33 @@ const AIRPORTS = [
             },
             {
                 "id": "10-3",
-                "title": "ASTRO 1 RNAV DEPARTURE",
+                "title": "GULEG 1 RNAV DEPARTURE",
                 "category": "SID",
-                "link": "https://drive.google.com/file/d/10w5V05wyvYxi_K6h8M3-zzXoJYABQVLP/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1gslAbMqmjsiOnN5ERgByG0Emhx0Q4zBm/view?usp=drive_link"
             },
             {
                 "id": "10-3A",
-                "title": "HONDA 1 RNAV DEPARTURE",
+                "title": "HONDA 2 RNAV DEPARTURE",
                 "category": "SID",
-                "link": "https://drive.google.com/file/d/1eHQI1nSmkBxoulieMvn6IWiv9T_6Iui1/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1RvbBbxVse7zrrJP_AbsdD4ro8lZ-JuXh/view?usp=drive_link"
             },
             {
                 "id": "10-3B",
-                "title": "LETSE 1 RNAV DEPARTURE",
+                "title": "ONDER 2 RNAV DEPARTURE",
                 "category": "SID",
-                "link": "https://drive.google.com/file/d/1fzL4SEMeQZK4YhNUZzWNUYEI4eC4qrLR/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1Gksh6Tpcgv95rtwQAZ-2svek5cffu8Jw/view?usp=drive_link"
             },
             {
                 "id": "10-3C",
-                "title": "ONDER 1 RNAV DEPARTURE",
+                "title": "RENDR 1 RNAV DEPARTURE",
                 "category": "SID",
-                "link": "https://drive.google.com/file/d/1mZIiXOiQtKNYJqAeZqszDiFbqF9C7kKe/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1E0eeSlxZAYSIscQwwradkxl-NEyDz88Z/view?usp=drive_link"
             },
             {
                 "id": "10-3D",
-                "title": "TOKYO 1 DEPARTURE",
+                "title": "TOKYO 2 DEPARTURE",
                 "category": "SID",
-                "link": "https://drive.google.com/file/d/1Hi6vfeMybluOrBxIdogek9vKC-Zas8-g/view?usp=drive_link"
+                "link": "https://drive.google.com/file/d/1O1t_xcxwGanf8EwNfYZ3NhUsc82sa6yj/view?usp=drive_link"
             },
             {
                 "id": "VFR",

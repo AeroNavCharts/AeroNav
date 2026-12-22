@@ -94,6 +94,7 @@ const NAV_FIXES = {
     "DIZ": [49740, 4506],
     "DIZZI": [49740, 4506],
     "DLREY": [-6438, 25240],
+    "DNZIO": [-10960, -19283],
     "DOCKR": [-5870, 26318],
     "DOGGO": [37174, 7298],
     "DUNES": [6104, 16208],
@@ -259,6 +260,7 @@ const NAV_FIXES = {
     "ROMAN": [9716, -10794],
     "ROSMO": [40897, -9514],
     "SAGES": [-11292, 22981],
+    "SAINT": [-22564, -18219],
     "SAMPA": [5230, 36005],
     "SAU": [-45374, 27077],
     "SAWPE": [-27049, 10789],
@@ -444,17 +446,16 @@ const NAV_PROCEDURES = {
     },
     ITKO: {
         SID: [
-            ["ASTRO 1", ["ASTRO", "GULEG", "PIPER", "ONDER", "BLANK", "PROBE", "DINER"]],
-            ["HONDA 1", ["HONDA", "LETSE"]],
-            ["LETSE 1", ["LETSE", "HONDA", "KNIFE", "ONDER", "RENDR", "PROBE"]],
-            ["ONDER 1", ["ONDER", "PROBE", "DINER"]],
-            ["TOKYO 1", ["ASTRO", "ONDER", "PIPER"]]
+            ["GULEG 1", ["GULEG", "ASTRO", "BLANK"]],
+            ["HONDA 2", ["HONDA", "LETSE", "ONDER", "KNIFE", "ASTRO", "PIPER"]],
+            ["ONDER 2", ["ONDER", "ASTRO", "PIPER", "ALLRY", "JOOPY"]],
+            ["RENDR 1", ["RENDR", "ASTRO", "PIPER", "ONDER"]],
+            ["TOKYO 2", []]
         ],
         STAR: [
-            ["GULEG 1", ["GULEG", "EURAD", "PIPER", "ONDER", "BLANK"], [13, 20, 31]],
-            ["ISLAND 2", ["ONDER", "ASTRO", "KNIFE"], [13, 20]],
-            ["KNIFE 2", ["KNIFE", "ONDER", "PROBE", "DINER"], [20]],
-            ["PIPER 1", ["PIPER", "ASTRO", "ONDER", "RENDR", "DINER"], [13]]
+            ["DNZIO 1", ["DNZIO", "RENDR", "PIPER", "ONDER"], [13, 20, 31]],
+            ["JOOPY 1", ["JOOPY", "DINER", "DNZIO", "ONDER"], [13, 20, 31]],
+            ["SAINT 1", ["SAINT", "BLANK", "GULEG", "ONDER"], [13, 20, 31]]
         ]
     }
 };
