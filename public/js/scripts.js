@@ -511,6 +511,67 @@ function setupQuickActions() {
     }
 }
 
+function showNotice() {
+    const id = 'holidays-2026';
+    const key = 'aeronav_notice';
+    if (localStorage.getItem(key) === id) return;
+    const items = [
+        { icao: 'IZOL', text: 'Izolirani charts are here' },
+        { icao: 'ITKO', text: 'Tokyo SIDs and STARs redone' }
+    ].map(item => ({ ...item, idx: AIRPORTS.findIndex(a => a.icao === item.icao) })).filter(item => item.idx >= 0);
+    const wrap = document.createElement('div');
+    wrap.className = 'notice-backdrop';
+    wrap.innerHTML = `
+        <div class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+            <div class="notice-head">
+                <span class="notice-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                        <path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7" />
+                        <path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2M4.4 10.2l3.1-.6-1-3M19.6 13.8l-3.1.6 1 3M4.4 13.8l3.1.6-1 3M19.6 10.2l-3.1-.6 1-3" />
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="notice-title" id="noticeTitle">Happy holidays</h2>
+                    <p class="notice-sub">Here is what's new on AeroNav</p>
+                </div>
+            </div>
+            <ul class="notice-list">
+                ${items.map(item => `
+                    <li>
+                        <button type="button" class="notice-row" data-idx="${item.idx}">
+                            <span class="notice-code">${eh(item.icao)}</span>
+                            <span class="notice-text">${eh(item.text)}</span>
+                            <span class="notice-go" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                            </span>
+                        </button>
+                    </li>`).join('')}
+            </ul>
+            <button type="button" class="notice-done">Got it</button>
+        </div>`;
+    const close = () => {
+        localStorage.setItem(key, id);
+        document.removeEventListener('keydown', onKey);
+        wrap.classList.add('closing');
+        setTimeout(() => wrap.remove(), 180);
+    };
+    const onKey = e => {
+        if (e.key === 'Escape') close();
+    };
+    wrap.addEventListener('click', e => {
+        const row = e.target.closest('.notice-row');
+        if (row) {
+            close();
+            openAirportView(Number(row.dataset.idx));
+            return;
+        }
+        if (e.target === wrap || e.target.closest('.notice-done')) close();
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector('.notice-done').focus();
+}
+
 function clearAllPinned() {
     Swal.fire({
         title: 'Clear all pinned charts?',
@@ -790,6 +851,7 @@ function init() {
     if (hn) loadedByHash = openChartByHotId(hn);
     if (!loadedByHash && pinned && pinned[0]) loadChartInViewer(pinned[0], { fromPinned: true, auto: true });
     window.addEventListener('hashchange', navigateByHash);
+    showNotice();
 }
 
 
