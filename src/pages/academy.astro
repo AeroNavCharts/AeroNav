@@ -1,19 +1,24 @@
 ---
 import LandingLayout from '../layouts/LandingLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { partners } from '../data/partners.js';
 
-const courses = Array.from({ length: 8 }, (_, i) => `Course ${i + 1}`);
+const courses = [
+  { num: 'Course 0', name: 'Basics of ATC', url: 'https://coassemble.com/learn/TU1W1A' },
+  { num: 'Course 1', name: 'Delivery ATC', url: 'https://coassemble.com/learn/39RV9Q' },
+  { num: 'Course 2', name: 'Ground ATC', url: 'https://coassemble.com/learn/SDNWOB' },
+];
 ---
 
 <LandingLayout
   title="AeroAcademy by AeroNav"
-  description="AeroAcademy by AeroNav: free courses on reading and flying aeronautical charts in PTFS."
-  keywords="AeroNav, AeroAcademy, courses, charts, PTFS"
+  description="AeroAcademy by AeroNav: a structured training program for Air Traffic Controllers in ATC 24, based on FAA phraseology and procedures."
+  keywords="AeroNav, AeroAcademy, ATC, ATC 24, courses, training, FAA"
 >
     <section class="band page-head">
         <div class="band-inner">
             <h1 class="page-title">AeroAcademy by AeroNav</h1>
-            <p class="band-text">Short courses on reading charts and flying procedures in PTFS. New courses are on the way.</p>
+            <p class="band-text">Structured Air Traffic Control training for ATC 24, based on FAA phraseology and procedures.</p>
         </div>
     </section>
 
@@ -22,12 +27,41 @@ const courses = Array.from({ length: 8 }, (_, i) => `Course ${i + 1}`);
             <h2 class="band-title">Courses</h2>
             <div class="course-grid">
                 {courses.map((course) => (
-                    <div class="course-card is-soon">
-                        <h3>{course}</h3>
-                        <span class="course-badge">Coming soon</span>
+                    <a class="course-card" href={course.url} target="_blank" rel="noopener">
+                        <span class="course-num">{course.num}</span>
+                        <h3>{course.name}</h3>
+                        <span class="course-badge">Start course</span>
+                    </a>
+                ))}
+            </div>
+            <p class="course-soon">Course 3 and Course 4 are coming soon.</p>
+        </div>
+    </section>
+
+    <section class="band band-tight" id="partners">
+        <div class="band-inner">
+            <h2 class="band-title">Partners</h2>
+            <p class="band-text">These communities recognize AeroAcademy certificates. Open a partner to see what certificate holders get and how to claim it.</p>
+            <div class="partner-grid">
+                {partners.map((partner) => (
+                    <div class="partner-card">
+                        <img class="partner-logo" src={partner.logo} alt="" width="56" height="56" loading="lazy" />
+                        <h3>{partner.name}</h3>
+                        <p>{partner.tagline}</p>
+                        <a class="btn partner-btn" href={`/academy/${partner.slug}`}>Benefits</a>
                     </div>
                 ))}
             </div>
+        </div>
+    </section>
+
+    <section class="band band-tight">
+        <div class="band-inner academy-about">
+            <h2 class="band-title">About AeroAcademy</h2>
+            <p class="band-text"><strong>AeroAcademy</strong> is AeroNav's structured training program, designed to teach players the knowledge and skills required to operate as Air Traffic Controllers (ATC) within ATC 24. Consisting of five progressive courses based on FAA phraseology and procedures, AeroAcademy provides a structured learning pathway covering the fundamentals of air traffic control.</p>
+            <p class="band-text">Upon successful completion of all five courses and passing all six associated examinations, participants are eligible to receive the <strong>AeroNav Certificate of Air Traffic Control Knowledge (FAA)</strong>. Participants who choose not to advance beyond Course 2 (Ground ATC) may instead obtain the <strong>AeroNav Ground Controller Certificate (FAA)</strong> upon successfully passing the Course 2 examination.</p>
+            <p class="band-text">AeroNav is also exploring partnerships with other organizations and entities to potentially reduce entry requirements for individuals holding a completed AeroNav certificate.</p>
+            <p class="band-text academy-notice"><strong>Important Notice:</strong> AeroAcademy certifications are issued independently by AeroNav and are not official ATC 24 certifications or endorsements. Holding either certificate does not exempt, waive, or replace any ATC 24 application, evaluation, or testing requirements.</p>
         </div>
     </section>
 

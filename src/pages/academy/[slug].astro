@@ -1,0 +1,79 @@
+---
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { partners } from '../../data/partners.js';
+
+export function getStaticPaths() {
+  return partners.map((partner) => ({ params: { slug: partner.slug }, props: { partner } }));
+}
+
+const { partner } = Astro.props;
+const others = partners.filter((p) => p.slug !== partner.slug);
+---
+
+<LandingLayout
+  title={`${partner.short} | AeroAcademy Partner`}
+  description={`${partner.short} is an AeroAcademy partner. ${partner.tagline}.`}
+  keywords={`AeroNav, AeroAcademy, ${partner.short}, partner, PTFS, ATC 24`}
+>
+    <section class="band page-head">
+        <div class="band-inner">
+            <a class="partner-back" href="/academy#partners">&larr; All partners</a>
+            <div class="partner-hero">
+                <img class="partner-logo partner-logo-lg" src={partner.logo} alt="" width="96" height="96" />
+                <div>
+                    <span class="course-num">AeroAcademy Partner</span>
+                    <h1 class="page-title">{partner.name}</h1>
+                </div>
+            </div>
+            <p class="band-text">{partner.description}</p>
+            <a class="btn primary partner-join" href={partner.invite} target="_blank" rel="noopener">Join the Discord server</a>
+        </div>
+    </section>
+
+    <section class="band band-tight">
+        <div class="band-inner partner-body">
+            <h2 class="band-title">AeroAcademy Partner Benefits</h2>
+            <p class="band-text">{partner.benefitsIntro}</p>
+            <div class="benefit-grid">
+                {partner.benefits.map((benefit) => (
+                    <div class="benefit-card">
+                        <h3>{benefit.title}</h3>
+                        <p>{benefit.text}</p>
+                    </div>
+                ))}
+            </div>
+            {partner.benefitsOutro && <p class="band-text">{partner.benefitsOutro}</p>}
+        </div>
+    </section>
+
+    <section class="band band-tight">
+        <div class="band-inner partner-body">
+            <h2 class="band-title">{partner.stepsTitle}</h2>
+            <ol class="partner-steps">
+                {partner.steps.map((step) => <li>{step}</li>)}
+            </ol>
+            <p class="band-text academy-notice">{partner.note}</p>
+        </div>
+    </section>
+
+    <section class="band band-tight">
+        <div class="band-inner">
+            <h2 class="band-title">Other partners</h2>
+            <div class="partner-grid">
+                {others.map((p) => (
+                    <a class="partner-card" href={`/academy/${p.slug}`}>
+                        <img class="partner-logo" src={p.logo} alt="" width="56" height="56" loading="lazy" />
+                        <h3>{p.name}</h3>
+                        <span class="course-badge">Benefits</span>
+                    </a>
+                ))}
+            </div>
+        </div>
+    </section>
+
+  <SiteFooter slot="footer" credits={false}>
+    <a href="mailto:aeronavcartography@gmail.com">Contact us</a>
+    <a href="/donate" target="_blank">Support our work</a>
+  </SiteFooter>
+</LandingLayout>
